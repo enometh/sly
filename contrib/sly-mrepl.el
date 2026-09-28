@@ -1047,7 +1047,9 @@ Set `sly-auto-start' to start a lisp if there is no connection.
                        (let ((w (get-buffer-window buf 0)))
                          (if w (progn (make-frame-visible (window-frame w))
 				      (raise-frame (window-frame w))
-				      (select-frame-set-input-focus (window-frame w)))
+				      (select-frame-set-input-focus (window-frame w))
+				      (select-window w)
+				      )
 			   (switch-to-buffer buf))))))
   (unless (eql this-command 'sly-mrepl)
     (when sly-mrepl-start-in-background
@@ -1059,10 +1061,12 @@ Set `sly-auto-start' to start a lisp if there is no connection.
 	   (call-interactively 'sly-connect))
 	  ((and interactive-p current-prefix-arg)
 	   (call-interactively 'sly nil (this-command-keys-vector)))
-	  (t (let ((buffer
-		    (sly-mrepl--find-create (sly-current-connection))))
-	       (when display-action
-		 (funcall display-action buffer)))))))
+	  (t (when (cl-find 'sly-mrepl sly-contribs)
+	       (let ((buffer
+		      (sly-mrepl--find-create (sly-current-connection))))
+		 (when display-action
+		   (funcall display-action buffer))
+		 buffer))))))
 
 (defun sly-mrepl-on-connection ()
   (let* ((inferior-buffer
