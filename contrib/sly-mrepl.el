@@ -1061,11 +1061,12 @@ Set `sly-auto-start' to start a lisp if there is no connection.
 	   (call-interactively 'sly-connect))
 	  ((and interactive-p current-prefix-arg)
 	   (call-interactively 'sly nil (this-command-keys-vector)))
-	  (t (when (find 'sly-mrepl sly-contribs)
+	  (t (when (cl-find 'sly-mrepl sly-contribs)
 	       (let ((buffer
 		      (sly-mrepl--find-create (sly-current-connection))))
 		 (when display-action
-		   (funcall display-action buffer))))))))
+		   (funcall display-action buffer))
+		 buffer))))))
 
 (defun sly-mrepl-on-connection ()
   (let* ((inferior-buffer
