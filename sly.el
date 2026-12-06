@@ -7908,6 +7908,17 @@ and replace `sly-editing-mode' with `slime-lisp-mode-hook'.")))
   (sly-eval `(cl:setf (cl:cdr (cl:assoc 'slynk:*string-elision-length* slynk::*slynk-pprint-bindings*)) ,(if (zerop arg) nil arg))))
 
 
+;; patch emacs/lisp/org/ob-lisp
+(defun org-babel-edit-prep:lisp (info)
+  "Set `sly-buffer-package' in Org edit buffer.
+Set `sly-buffer-package' in Org edit buffer according to the
+corresponding :package source block argument provide in the INFO
+channel, as returned by `org-babel-get-src-block-info'."
+  (when-let* ((pkg (org-babel-read
+                    (cdr (assq :package (nth 2 info))))))
+    (dolist (sym '(slime-buffer-package sly-buffer-package))
+      (and (boundp sym)
+           (set sym  pkg)))))
 
 (provide 'sly)
 
