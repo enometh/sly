@@ -1047,7 +1047,9 @@ Set `sly-auto-start' to start a lisp if there is no connection.
                        (let ((w (get-buffer-window buf 0)))
                          (if w (progn (make-frame-visible (window-frame w))
 				      (raise-frame (window-frame w))
-				      (select-frame-set-input-focus (window-frame w)))
+				      (select-frame-set-input-focus (window-frame w))
+				      (select-window w)
+				      )
 			   (switch-to-buffer buf))))))
   (unless (eql this-command 'sly-mrepl)
     (when sly-mrepl-start-in-background
