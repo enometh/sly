@@ -878,6 +878,34 @@ move to make TARGET visible."
 	 (car (read-from-string str)))
 	(t str)))
 
+;;madhu 261225
+(defun sly-unescape-string (string)
+  "unescape backslashes, from shell-unquote-argument"
+  (save-match-data
+    (let ((idx 0) next inside
+	  (quote-chars "[\\'`\"]"))
+      (while (and (< idx (length string))
+		  (setq next (string-match quote-chars string next)))
+	(cond ((= (aref string next) ?\\)
+	       (setq string (replace-match "" nil nil string))
+	       (setq next (1+ next)))
+	      ((and inside (= (aref string next) inside))
+	       (setq string (replace-match "" nil nil string))
+	       (setq inside nil))
+	      (inside
+	       (setq next (1+ next)))
+	      (t
+	       (setq inside (aref string next))
+	       (setq string (replace-match "" nil nil string)))))
+      string)))
+
+(when nil
+  ;; handle "foo\\.lisp" -> "foo.lisp" produced when using :type
+  ;; :empty when specifying a component in sbcl and ccl.
+  (funcall sly-from-lisp-filename-function "foo\\.lisp")
+  (setq
+   sly-from-lisp-filename-function (quote sly-unescape-string)))
+
 ;; Interface
 (defun sly-read-package-name (prompt &optional initial-value allow-blank)
   "Read a package name from the minibuffer, prompting with PROMPT.
